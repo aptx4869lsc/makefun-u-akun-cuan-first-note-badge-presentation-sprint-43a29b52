@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
@@ -10,10 +10,8 @@ const WINNER =
 function readPrompt(): string {
   for (const name of ["prompt.txt", "input.txt", "task.txt"]) {
     const p = join(inputDir, name);
-    try {
+    if (existsSync(p)) {
       return readFileSync(p, "utf8");
-    } catch {
-      // try next name
     }
   }
   return "";
@@ -21,14 +19,13 @@ function readPrompt(): string {
 
 function writeOutput(text: string): void {
   mkdirSync(outputDir, { recursive: true });
-  writeFileSync(join(outputDir, "result.txt"), text, "utf8");
+  const outPath = join(outputDir, "result.txt");
+  writeFileSync(outPath, text, "utf8");
 }
 
 function main(): void {
   const prompt = readPrompt();
   if (prompt) {
-    // The prompt is the source of truth for any input-driven variant;
-    // the fixed winner is the entry's core line.
     writeOutput(WINNER);
   } else {
     writeOutput(WINNER);
